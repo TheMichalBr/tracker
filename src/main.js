@@ -3751,9 +3751,45 @@ function renderGrid() {
     return fieldsToSearch.some((f) => f && f.toLowerCase().includes(searchQuery));
   });
 
+  // Pomocná funkce pro bezpečný převod SQLite databázového data na timestamp (ms)
+  function parseItemTimestamp(dateStr) {
+    if (!dateStr || typeof dateStr !== "string") return 0;
+    const m = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m) {
+      return new Date(
+        parseInt(m[1], 10),
+        parseInt(m[2], 10) - 1,
+        parseInt(m[3], 10),
+        parseInt(m[4], 10),
+        parseInt(m[5], 10),
+        parseInt(m[6] || 0, 10)
+      ).getTime();
+    }
+    const t = Date.parse(dateStr);
+    return isNaN(t) ? 0 : t;
+  }
+
   // 2. Řazení
   filtered.sort((a, b) => {
-    if (currentSort === "ratingDesc") {
+    if (currentSort === "updatedDesc") {
+      // Položky podle data poslední úpravy (nejnověji upravené nahoře)
+      const tA = parseItemTimestamp(a.updated_at || a.created_at);
+      const tB = parseItemTimestamp(b.updated_at || b.created_at);
+      if (tA !== tB) return tB - tA;
+      return b.id - a.id;
+    } else if (currentSort === "completedDesc") {
+      // Položky označené jako Dokončeno podle data dokončení (nejnovější nahoře)
+      const tA = a.status === "completed" ? parseItemTimestamp(a.completed_at || a.status_changed_at || a.updated_at || a.created_at) : 0;
+      const tB = b.status === "completed" ? parseItemTimestamp(b.completed_at || b.status_changed_at || b.updated_at || b.created_at) : 0;
+      if (tA !== tB) return tB - tA;
+      return b.id - a.id;
+    } else if (currentSort === "statusChangedDesc") {
+      // Položky podle data poslední změny stavu nebo úpravy
+      const tA = parseItemTimestamp(a.status_changed_at || a.updated_at || a.created_at);
+      const tB = parseItemTimestamp(b.status_changed_at || b.updated_at || b.created_at);
+      if (tA !== tB) return tB - tA;
+      return b.id - a.id;
+    } else if (currentSort === "ratingDesc") {
       const rA = a.rating !== null && a.rating !== undefined && a.rating >= 0 ? a.rating : -1;
       const rB = b.rating !== null && b.rating !== undefined && b.rating >= 0 ? b.rating : -1;
       return rB - rA;
@@ -3763,8 +3799,15 @@ function renderGrid() {
       return rA - rB;
     } else if (currentSort === "yearDesc") {
       return (b.release_year || 0) - (a.release_year || 0);
+    } else if (currentSort === "yearAsc") {
+      const yA = a.release_year || 9999;
+      const yB = b.release_year || 9999;
+      if (yA !== yB) return yA - yB;
+      return a.id - b.id;
     } else if (currentSort === "titleAsc") {
       return a.title.localeCompare(b.title, "cs");
+    } else if (currentSort === "titleDesc") {
+      return b.title.localeCompare(a.title, "cs");
     } else {
       return b.id - a.id;
     }

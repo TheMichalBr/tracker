@@ -551,6 +551,18 @@
                 <span data-i18n="main.sortNewest">Nejnovější přidané</span>
                 <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
+              <button type="button" class="sort-option" data-value="updatedDesc" role="option">
+                <span data-i18n="main.sortUpdatedDesc">Naposledy upravené</span>
+                <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+              <button type="button" class="sort-option" data-value="completedDesc" role="option">
+                <span data-i18n="main.sortCompletedDesc">Nedávno dokončené</span>
+                <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+              <button type="button" class="sort-option" data-value="statusChangedDesc" role="option">
+                <span data-i18n="main.sortStatusChangedDesc">Nedávno změněný stav</span>
+                <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
               <button type="button" class="sort-option" data-value="ratingDesc" role="option">
                 <span data-i18n="main.sortRatingDesc">Hodnocení (nejvyšší)</span>
                 <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -563,18 +575,31 @@
                 <span data-i18n="main.sortYearDesc">Rok vydání (nejnovější)</span>
                 <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
+              <button type="button" class="sort-option" data-value="yearAsc" role="option">
+                <span data-i18n="main.sortYearAsc">Rok vydání (nejstarší)</span>
+                <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
               <button type="button" class="sort-option" data-value="titleAsc" role="option">
                 <span data-i18n="main.sortTitleAsc">Název (A - Z)</span>
+                <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+              <button type="button" class="sort-option" data-value="titleDesc" role="option">
+                <span data-i18n="main.sortTitleDesc">Název (Z - A)</span>
                 <svg class="sort-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
             </div>
             <!-- Skrytý původní select pro 100% zpětnou kompatibilitu -->
             <select id="sortSelect" class="hidden">
               <option value="newest" data-i18n="main.sortNewest">Nejnovější přidané</option>
+              <option value="updatedDesc" data-i18n="main.sortUpdatedDesc">Naposledy upravené</option>
+              <option value="completedDesc" data-i18n="main.sortCompletedDesc">Nedávno dokončené</option>
+              <option value="statusChangedDesc" data-i18n="main.sortStatusChangedDesc">Nedávno změněný stav</option>
               <option value="ratingDesc" data-i18n="main.sortRatingDesc">Hodnocení (nejvyšší)</option>
               <option value="ratingAsc" data-i18n="main.sortRatingAsc">Hodnocení (nejnižší)</option>
               <option value="yearDesc" data-i18n="main.sortYearDesc">Rok vydání (nejnovější)</option>
+              <option value="yearAsc" data-i18n="main.sortYearAsc">Rok vydání (nejstarší)</option>
               <option value="titleAsc" data-i18n="main.sortTitleAsc">Název (A - Z)</option>
+              <option value="titleDesc" data-i18n="main.sortTitleDesc">Název (Z - A)</option>
             </select>
           </div>
         </div>

@@ -371,10 +371,15 @@ const TRANSLATIONS = {
       sortLabel: "Řadit:",
       sortTitle: "Vyberte způsob řazení",
       sortNewest: "Nejnovější přidané",
+      sortUpdatedDesc: "Naposledy upravené",
+      sortCompletedDesc: "Nedávno dokončené",
+      sortStatusChangedDesc: "Nedávno změněný stav",
       sortRatingDesc: "Hodnocení (nejvyšší)",
       sortRatingAsc: "Hodnocení (nejnižší)",
       sortYearDesc: "Rok vydání (nejnovější)",
+      sortYearAsc: "Rok vydání (nejstarší)",
       sortTitleAsc: "Název (A - Z)",
+      sortTitleDesc: "Název (Z - A)",
 
       // Spodní lišta a prázdný stav
       paginationInfo: "Zobrazeno {start}–{end} z {total} záznamů",
@@ -844,10 +849,15 @@ const TRANSLATIONS = {
       sortLabel: "Sort:",
       sortTitle: "Select sort order",
       sortNewest: "Recently added",
+      sortUpdatedDesc: "Recently edited",
+      sortCompletedDesc: "Recently completed",
+      sortStatusChangedDesc: "Recently updated status",
       sortRatingDesc: "Rating (highest)",
       sortRatingAsc: "Rating (lowest)",
       sortYearDesc: "Release year (newest)",
+      sortYearAsc: "Release year (oldest)",
       sortTitleAsc: "Title (A - Z)",
+      sortTitleDesc: "Title (Z - A)",
 
       // Bottom bar and empty state
       paginationInfo: "Showing {start}–{end} of {total} items",
