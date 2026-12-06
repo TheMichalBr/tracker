@@ -545,6 +545,7 @@ const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 const settingsAppLang = document.getElementById("settingsAppLang");
 const settingsDefaultView = document.getElementById("settingsDefaultView");
 const settingsItemsPerPage = document.getElementById("settingsItemsPerPage");
+const settingsWinterMode = document.getElementById("settingsWinterMode");
 const settingsItemCount = document.getElementById("settingsItemCount");
 const settingsTempCount = document.getElementById("settingsTempCount");
 const openDataFolderBtn = document.getElementById("openDataFolderBtn");
@@ -609,6 +610,7 @@ const toast = document.getElementById("toast");
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.removeAttribute("data-accent");
   localStorage.removeItem("tracker_accent_color");
+  applyWinterMode(getEffectiveWinterMode());
 
   // Synchronizace aktuální verze aplikace z Cargo.toml
   syncAppVersion();
@@ -677,6 +679,119 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+let winterCanvas = null;
+let winterAnimationFrame = null;
+let winterFlakes = [];
+let winterResizeHandler = null;
+
+function getEffectiveWinterMode() {
+  const saved = localStorage.getItem("tracker_winter_mode");
+  if (saved === "true") return true;
+  if (saved === "false") return false;
+  return new Date().getMonth() === 11;
+}
+
+function applyWinterMode(enabled) {
+  document.documentElement.classList.toggle("winter-mode", enabled);
+
+  if (!enabled) {
+    if (winterAnimationFrame) {
+      cancelAnimationFrame(winterAnimationFrame);
+      winterAnimationFrame = null;
+    }
+    if (winterResizeHandler) {
+      window.removeEventListener("resize", winterResizeHandler);
+      winterResizeHandler = null;
+    }
+    winterFlakes = [];
+    winterCanvas?.remove();
+    winterCanvas = null;
+    return;
+  }
+
+  if (winterCanvas) return;
+
+  winterCanvas = document.createElement("canvas");
+  winterCanvas.id = "winterSnowCanvas";
+  Object.assign(winterCanvas.style, {
+    position: "fixed",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    pointerEvents: "none",
+    zIndex: "1000001"
+  });
+  document.body.appendChild(winterCanvas);
+
+  const ctx = winterCanvas.getContext("2d");
+  const resizeCanvas = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    winterCanvas.width = Math.floor(window.innerWidth * dpr);
+    winterCanvas.height = Math.floor(window.innerHeight * dpr);
+    winterCanvas.style.width = `${window.innerWidth}px`;
+    winterCanvas.style.height = `${window.innerHeight}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const createFlakes = () => {
+    const count = Math.min(64, Math.max(24, Math.floor(window.innerWidth / 22)));
+    winterFlakes = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: 0.7 + Math.random() * 2.2,
+      speed: 0.25 + Math.random() * 0.75,
+      drift: -0.18 + Math.random() * 0.36,
+      alpha: 0.38 + Math.random() * 0.42,
+      wobble: Math.random() * Math.PI * 2
+    }));
+  };
+
+  resizeCanvas();
+  createFlakes();
+  winterResizeHandler = () => {
+    if (!winterCanvas) return;
+    resizeCanvas();
+    createFlakes();
+  };
+  window.addEventListener("resize", winterResizeHandler);
+
+  let lastFrameTime = 0;
+  const drawSnow = (timestamp) => {
+    if (!winterCanvas) return;
+    if (document.hidden) {
+      winterAnimationFrame = requestAnimationFrame(drawSnow);
+      return;
+    }
+    if (timestamp - lastFrameTime < 32) {
+      winterAnimationFrame = requestAnimationFrame(drawSnow);
+      return;
+    }
+    lastFrameTime = timestamp;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    winterFlakes.forEach((flake) => {
+      ctx.beginPath();
+      flake.wobble += 0.018;
+      ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(238, 248, 255, ${flake.alpha})`;
+      ctx.fill();
+
+      flake.y += flake.speed;
+      flake.x += flake.drift + Math.sin(flake.wobble) * 0.16;
+      if (flake.y > window.innerHeight + 4) {
+        flake.y = -4;
+        flake.x = Math.random() * window.innerWidth;
+      }
+      if (flake.x > window.innerWidth + 4) flake.x = -4;
+      if (flake.x < -4) flake.x = window.innerWidth + 4;
+    });
+
+    winterAnimationFrame = requestAnimationFrame(drawSnow);
+  };
+
+  drawSnow();
+}
 
 function setupEventListeners() {
   // Rozbalovací nabídka "+ Přidat"
@@ -3120,10 +3235,12 @@ function openSettingsModal() {
   const savedLang = (window.i18n && window.i18n.getLanguage()) || "cs";
   const savedView = localStorage.getItem("tracker_default_view_mode") || "grid";
   const savedPerPage = localStorage.getItem("tracker_items_per_page") || "24";
+  const savedWinterMode = getEffectiveWinterMode();
 
   if (settingsAppLang) settingsAppLang.value = savedLang;
   settingsDefaultView.value = savedView;
   settingsItemsPerPage.value = savedPerPage;
+  if (settingsWinterMode) settingsWinterMode.checked = savedWinterMode;
 
   if (window.i18n) {
     window.i18n.applyTranslations(settingsModal);
@@ -3166,6 +3283,10 @@ function handleSaveSettings() {
 
   localStorage.setItem("tracker_default_view_mode", newView);
   localStorage.setItem("tracker_items_per_page", newItemsPerPage);
+  if (settingsWinterMode) {
+    localStorage.setItem("tracker_winter_mode", settingsWinterMode.checked ? "true" : "false");
+    applyWinterMode(settingsWinterMode.checked);
+  }
 
   if (settingsWebpQuality) {
     localStorage.setItem("tracker_webp_quality", settingsWebpQuality.value);
@@ -3892,12 +4013,10 @@ function renderGrid() {
       if (emptyIconBox) {
         emptyIconBox.innerHTML = `
           <svg class="empty-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="20" height="15" rx="3"></rect>
-            <path d="M2 10.5h20"></path>
-            <path d="m6 6 2.5 4.5"></path>
-            <path d="m11 6 2.5 4.5"></path>
-            <path d="m16 6 2.5 4.5"></path>
-            <circle cx="12" cy="15.5" r="2.5" fill="currentColor" fill-opacity="0.25"></circle>
+            <rect x="3" y="5" width="14" height="14" rx="2.5"></rect>
+            <rect x="7" y="3" width="14" height="14" rx="2.5" fill="#151a2d" fill-opacity="0.95"></rect>
+            <path d="M14 7.5v5"></path>
+            <path d="M11.5 10h5"></path>
           </svg>
         `;
       }

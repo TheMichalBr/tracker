@@ -32,6 +32,8 @@ const TRANSLATIONS = {
       perPage48: "48 položek",
       perPage96: "96 položek",
       perPageAll: "Vše (Nekonečné rolování)",
+      winterLabel: "Zimní režim",
+      winterDesc: "Nalaď se na zimní atmosféru!",
 
       // 2. Integrace a online API
       sectionApi: "Integrace a online API",
@@ -497,19 +499,21 @@ const TRANSLATIONS = {
       // 2. Display preferences
       sectionDisplay: "Display Preferences",
 
-      viewLabel: "Default Layout",
+      viewLabel: "Default layout",
       viewDesc: "How loaded items should be displayed by default",
       viewGrid: "Grid",
       viewCompact: "Compact Grid",
       viewList: "Detailed List",
 
-      perPageLabel: "Items per Page",
+      perPageLabel: "Items per page",
       perPageDesc: "Number of items displayed on one page",
       perPage12: "12 items",
       perPage24: "24 items",
       perPage48: "48 items",
       perPage96: "96 items",
       perPageAll: "All (Infinite Scroll)",
+      winterLabel: "Winter mode",
+      winterDesc: "Tune into the winter atmosphere!",
 
       // 2. Integrations & Online APIs
       sectionApi: "Integrations & Online APIs",
